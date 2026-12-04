@@ -163,7 +163,8 @@ a {
   grid-template-areas:
     "hero"
     "recentes"
-    "idees";
+    "idees"
+    "contact";
   gap: var(--espace-l);
   max-width: var(--largeur-max);
   margin: 0 auto;
@@ -173,9 +174,11 @@ a {
 .hero     { grid-area: hero; }
 .recentes { grid-area: recentes; }
 .idees    { grid-area: idees; }
+.contact  { grid-area: contact; }
 
 .recentes,
-.idees {
+.idees,
+.contact {
   padding: 0 var(--espace-m);
 }
 
@@ -284,6 +287,12 @@ a {
 
 .recherche__champ input:focus {
   outline: none;                       /* le contour est sur le parent */
+}
+
+/* type="search" : on enlève le style par défaut du navigateur (Safari) */
+.recherche__champ input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 /* État d'erreur : pas seulement une couleur (bordure pointillée + icône + texte) */
@@ -485,7 +494,8 @@ a {
   }
 
   .recentes,
-  .idees {
+  .idees,
+  .contact {
     padding: 0 var(--espace-xl);
   }
 
@@ -553,8 +563,9 @@ a {
   .accueil {
     grid-template-columns: 2fr 1fr;
     grid-template-areas:
-      "hero  recentes"
-      "idees idees";
+      "hero    recentes"
+      "idees   idees"
+      "contact contact";
     padding: var(--espace-xl);
     gap: var(--espace-xl);
   }
@@ -568,7 +579,8 @@ a {
   }
 
   .recentes,
-  .idees {
+  .idees,
+  .contact {
     padding: 0;
   }
 
@@ -592,4 +604,63 @@ a {
 
 .etat:empty {
   display: none;
+}
+
+/* Le titre reçoit le focus après une recherche : pas de contour à la souris */
+#titre-idees:focus:not(:focus-visible) {
+  outline: none;
+}
+
+
+/* ---------- 10. FORMULAIRE DE CONTACT ---------- */
+.contact__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-s);
+  max-width: 560px;
+  padding: var(--espace-m);
+  background: var(--blanc);
+  border: 1px solid var(--bordure);
+  border-radius: var(--arrondi);
+}
+
+.contact__form label {
+  font-size: var(--taille-s);
+  font-weight: 700;
+}
+
+.contact__form input,
+.contact__form textarea {
+  padding: var(--espace-s) var(--espace-m);
+  border: 2px solid var(--bordure);
+  border-radius: var(--arrondi);
+  font: inherit;
+  color: var(--texte);
+}
+
+.contact__form input {
+  min-height: var(--hauteur-tactile);
+}
+
+.contact__form textarea {
+  resize: vertical;
+}
+
+.contact__form input:focus,
+.contact__form textarea:focus {
+  border-color: var(--vert);
+  outline: 3px solid var(--vert-clair);
+}
+
+.contact__form .bouton {
+  align-self: flex-start;
+  margin-top: var(--espace-s);
+}
+
+.contact__confirmation {
+  padding: var(--espace-s) var(--espace-m);
+  background: var(--vert-clair);
+  color: var(--vert-fonce);
+  border-radius: var(--arrondi);
+  font-weight: 700;
 }

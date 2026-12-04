@@ -13,7 +13,9 @@ Persona : **Léa, 17 ans, apprentie à Lausanne** → [`Design/persona.md`](Desi
 ## Fonctionnalités
 - Recherche par ville ou arrêt de départ, avec suggestions
 - Idées de randos chargées depuis [`data.json`](data.json) avec `fetch()`
+- Recherche instantanée : les cartes se filtrent pendant la saisie (titre, commune, lieu, arrêt), message si aucun résultat
 - Recherche optimisée avec un anti-rebond (*debounce*) de 300 ms
+- Formulaire de contact validé en JavaScript, sans rechargement de la page (`preventDefault()`)
 - Badges de difficulté (Facile / Moyen / Difficile) et de transport (BUS / TRAIN)
 - Site responsive : barre de navigation en bas sur mobile, en haut sur grand écran
 

@@ -24,44 +24,12 @@ function debounce(action, attenteMs) {
 }
 
 // ----- 3. Application sur le champ de recherche -----
-const ATTENTE_RECHERCHE = 300; // ms après la dernière frappe
-
-const champRecherche =
-  typeof document !== "undefined" ? document.querySelector("#lieu") : null;
-
-if (champRecherche) {
-  let randos = [];
-
-  // On charge les randos une seule fois
-  fetch("../data.json")
-    .then(function (reponse) {
-      return reponse.json();
-    })
-    .then(function (donnees) {
-      randos = donnees;
-    })
-    .catch(function (erreur) {
-      console.error("Impossible de charger data.json :", erreur);
-    });
-
-  // Filtre les randos dont le lieu commence par le texte tapé
-  function filtrerRandos(texte) {
-    const recherche = texte.trim().toLowerCase();
-    const resultats = randos.filter(function (rando) {
-      return recherche !== "" && rando.lieu.toLowerCase().startsWith(recherche);
-    });
-    console.log(`Filtre exécuté pour « ${texte} » : ${resultats.length} rando(s)`);
-    return resultats;
-  }
-
-  // Sans debounce : le filtre tournerait à chaque touche.
-  // Avec debounce : il tourne une seule fois, 300 ms après la dernière touche.
-  const filtrerAvecDebounce = debounce(filtrerRandos, ATTENTE_RECHERCHE);
-
-  champRecherche.addEventListener("input", function () {
-    filtrerAvecDebounce(champRecherche.value);
-  });
-}
+// L'anti-rebond est appliqué dans site/js/accueil.js :
+//   const filtrerAvecDebounce = debounce(lancerRecherche, 300);
+//   champLieu.addEventListener("input", ... filtrerAvecDebounce(...) ...);
+// Sans debounce : le filtre et le re-rendu des cartes tourneraient à chaque touche.
+// Avec debounce : ils tournent une seule fois, 300 ms après la dernière touche.
+// (Ce fichier doit donc être chargé AVANT accueil.js dans index.html.)
 
 // Permet de réutiliser / tester la fonction avec Node.js
 if (typeof module !== "undefined") {

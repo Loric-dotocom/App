@@ -44,7 +44,7 @@
           <div class="recherche__ligne">
             <div class="recherche__champ">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16 L21 21"/></svg>
-              <input type="text" id="lieu" name="lieu" list="suggestions-lieux"
+              <input type="search" id="lieu" name="lieu" list="suggestions-lieux"
                      placeholder="Ex. Lausanne, Vevey…" autocomplete="off"
                      aria-describedby="erreur-lieu">
             </div>
@@ -55,7 +55,7 @@
           <!-- Suggestions pendant la saisie (user flow, étape 2) -->
           <datalist id="suggestions-lieux">
             <option value="Lausanne">
-            <option value="Lausanne, Sallaz">
+            <option value="Sallaz">
             <option value="Morges">
             <option value="Vevey">
             <option value="Montreux">
@@ -94,18 +94,38 @@
 
     <!-- ===== 3. IDÉES POUR CE WEEK-END ===== -->
     <section class="idees" aria-labelledby="titre-idees">
-      <h2 id="titre-idees" class="titre-section">Idées pour ce week-end</h2>
+      <!-- Le titre change pendant la recherche : « 3 randos pour « Morges » » -->
+      <h2 id="titre-idees" class="titre-section" tabindex="-1" aria-live="polite">Idées pour ce week-end</h2>
 
-      <!-- Message de chargement / d'erreur (rempli par accueil.js) -->
+      <!-- Message de chargement / d'erreur / « aucun résultat » (rempli par accueil.js) -->
       <p id="etat-idees" class="etat" aria-live="polite">Chargement des randos…</p>
 
       <!-- Les cartes sont créées par accueil.js à partir de data.json -->
       <ul class="grille-randos" id="liste-idees"></ul>
     </section>
 
+    <!-- ===== 4. CONTACT ===== -->
+    <section class="contact" aria-labelledby="titre-contact">
+      <h2 id="titre-contact" class="titre-section">Une idée de rando à nous proposer&nbsp;?</h2>
+
+      <form id="form-contact" class="contact__form">
+        <label for="champ-nom">Ton nom</label>
+        <input id="champ-nom" type="text" autocomplete="name" required>
+
+        <label for="champ-message">Ton message</label>
+        <textarea id="champ-message" rows="4" required></textarea>
+
+        <button type="submit" class="bouton bouton--principal">Envoyer</button>
+        <p id="confirmation" class="contact__confirmation" role="status" hidden>
+          ✅ Merci, ton message a bien été enregistré.
+        </p>
+      </form>
+    </section>
+
   </main>
 
-  <script src="js/accueil.js"></script>
+  <!-- debounce.js d'abord : accueil.js utilise sa fonction debounce() -->
   <script src="../exercices/s12/debounce.js"></script>
+  <script src="js/accueil.js"></script>
 </body>
 </html>

@@ -71,7 +71,8 @@ function creerCarte(rando) {
 
 // ----- Affichage d'une liste de randos -----
 function afficherRandos(liste) {
-  listeIdees.innerHTML = ""; // on vide la grille avant de la remplir
+  listeIdees.innerHTML = ""; // on vide la grille (et le skeleton) avant de la remplir
+  etatIdees.classList.remove("visuellement-cache"); // les messages sont visibles dès maintenant
 
   if (liste.length === 0) {
     etatIdees.textContent = "Aucune rando ne correspond à ta recherche.";
@@ -158,6 +159,8 @@ fetch("../data.json")
   })
   .catch(function (erreur) {
     console.error(erreur);
+    listeIdees.innerHTML = ""; // on enlève le skeleton
+    etatIdees.classList.remove("visuellement-cache");
     etatIdees.textContent = "⚠ Impossible de charger les randos. Réessaie plus tard.";
   });
 
@@ -173,6 +176,13 @@ listeIdees.addEventListener("click", function (event) {
   const estFavori = coeur.getAttribute("aria-pressed") === "true";
   coeur.setAttribute("aria-pressed", String(!estFavori));
   coeur.textContent = estFavori ? "♡" : "♥";
+
+  // Micro-interaction : petit « pop » pour confirmer le clic.
+  // On retire la classe puis on force le navigateur à recalculer (offsetWidth)
+  // pour que l'animation reparte à chaque clic.
+  coeur.classList.remove("coeur--pop");
+  void coeur.offsetWidth;
+  coeur.classList.add("coeur--pop");
 });
 
 

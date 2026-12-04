@@ -98,10 +98,17 @@
       <h2 id="titre-idees" class="titre-section" tabindex="-1" aria-live="polite">Idées pour ce week-end</h2>
 
       <!-- Message de chargement / d'erreur / « aucun résultat » (rempli par accueil.js) -->
-      <p id="etat-idees" class="etat" aria-live="polite">Chargement des randos…</p>
+      <!-- Pendant le chargement, le texte est caché à l'écran (le skeleton le remplace)
+           mais reste lu par les lecteurs d'écran -->
+      <p id="etat-idees" class="etat visuellement-cache" aria-live="polite">Chargement des randos…</p>
 
-      <!-- Les cartes sont créées par accueil.js à partir de data.json -->
-      <ul class="grille-randos" id="liste-idees"></ul>
+      <!-- Les cartes sont créées par accueil.js à partir de data.json.
+           En attendant : 3 cartes grises qui pulsent (skeleton) -->
+      <ul class="grille-randos" id="liste-idees">
+        <li class="carte carte--squelette" aria-hidden="true"></li>
+        <li class="carte carte--squelette" aria-hidden="true"></li>
+        <li class="carte carte--squelette" aria-hidden="true"></li>
+      </ul>
     </section>
 
     <!-- ===== 4. CONTACT ===== -->

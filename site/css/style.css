@@ -43,6 +43,12 @@
   --arrondi: 10px;
   --arrondi-pilule: 999px;
   --ombre: 0 2px 8px rgba(31, 61, 43, 0.08);
+  --ombre-survol: 0 8px 16px rgba(31, 61, 43, 0.14);
+
+  /* Mouvement (s13) : court et doux, entre 150 et 300 ms */
+  --duree-rapide: 0.15s;
+  --duree: 0.2s;
+  --duree-apparition: 0.3s;
 
   /* Tailles d'interface */
   --hauteur-tactile: 52px;      /* boutons et champ (≥ 44px) */
@@ -258,6 +264,7 @@ a {
   border: 2px solid transparent;
   border-radius: var(--arrondi);
   color: var(--texte-doux);
+  transition: border-color var(--duree) ease-out;
 }
 
 .recherche__champ:focus-within {
@@ -331,6 +338,13 @@ a {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  /* Micro-interaction 1 : « je suis cliquable » (survol) */
+  transition: background-color var(--duree) ease-out, transform var(--duree-rapide) ease-out;
+}
+
+/* Micro-interaction 3 : « c'est pris en compte » (le bouton s'enfonce au clic) */
+.bouton:active {
+  transform: scale(0.97);
 }
 
 .bouton--principal {
@@ -361,6 +375,7 @@ a {
   min-height: var(--hauteur-tactile);
   padding: 0 var(--espace-m);
   text-decoration: none;
+  transition: background-color var(--duree) ease-out;
 }
 
 .recentes__lien:hover {
@@ -388,12 +403,30 @@ a {
   border: 1px solid var(--bordure);
   border-radius: var(--arrondi);
   box-shadow: var(--ombre);
-  transition: transform 0.15s, box-shadow 0.15s;
+  /* Micro-interaction 1 : la carte se soulève au survol (« je suis cliquable ») */
+  transition: transform var(--duree) ease-out, box-shadow var(--duree) ease-out;
+  /* Micro-interaction 2 : les cartes apparaissent en fondu après le fetch
+     et après chaque recherche (au lieu de « claquer » d'un coup) */
+  /* "backwards" et pas "both" : une fois l'animation finie, elle ne bloque
+     plus le transform, sinon le soulèvement au survol ne marcherait plus */
+  animation: apparition var(--duree-apparition) ease-out backwards;
 }
 
-.carte:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(31, 61, 43, 0.14);
+/* Même effet au clavier (Tab) qu'à la souris */
+.carte:hover,
+.carte:focus-within {
+  transform: translateY(-4px);
+  box-shadow: var(--ombre-survol);
+}
+
+/* Léger décalage entre les cartes : l'œil suit l'ordre de la liste */
+.carte:nth-child(2) { animation-delay: 50ms; }
+.carte:nth-child(3) { animation-delay: 100ms; }
+.carte:nth-child(n+4) { animation-delay: 150ms; }
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .carte__photo {
@@ -464,12 +497,53 @@ a {
   font-size: 1.25rem;
   color: var(--coeur);
   cursor: pointer;
+  transition: background-color var(--duree) ease-out, border-color var(--duree) ease-out,
+              color var(--duree) ease-out;
 }
 
 .coeur[aria-pressed="true"] {
   background: var(--coeur);
   border-color: var(--coeur);
   color: var(--blanc);
+}
+
+/* Micro-interaction 3 : petit « pop » quand on ajoute/retire un favori
+   (la classe est ajoutée par accueil.js à chaque clic) */
+.coeur--pop {
+  animation: pop 0.25s ease-out;
+}
+
+@keyframes pop {
+  50% { transform: scale(1.2); }
+}
+
+/* Bonus : skeleton pendant le chargement (remplace « Chargement… ») */
+.carte--squelette {
+  height: 90px;
+  background: var(--bordure);
+  border: none;
+  box-shadow: none;
+  animation: pulsation 1.2s ease-in-out infinite;
+}
+
+.carte--squelette:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+@keyframes pulsation {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'écran */
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 
@@ -511,6 +585,10 @@ a {
     width: 100%;
     height: 140px;
     border-radius: 0;
+  }
+
+  .carte--squelette {
+    height: 230px;
   }
 
   .carte__texte {
@@ -589,13 +667,6 @@ a {
   }
 }
 
-/* Respecte le réglage "réduire les animations" */
-@media (prefers-reduced-motion: reduce) {
-  .carte {
-    transition: none;
-  }
-}
-
 /* ----- Message de chargement / d'erreur des idées (fetch) ----- */
 .etat {
   font-size: var(--taille-s);
@@ -663,4 +734,33 @@ a {
   color: var(--vert-fonce);
   border-radius: var(--arrondi);
   font-weight: 700;
+  /* Micro-interaction 3 : le message de confirmation arrive en fondu */
+  animation: apparition var(--duree-apparition) ease-out;
+}
+
+.contact__form input,
+.contact__form textarea {
+  transition: border-color var(--duree) ease-out;
+}
+
+
+/* =========================================================
+   11. ACCESSIBILITÉ DU MOUVEMENT (obligatoire, WCAG 2.3.3)
+   Si la personne a activé « Réduire les animations » dans son
+   système, on coupe tout : les changements d'état restent
+   visibles (couleur, ombre), mais sans mouvement.
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .carte:hover,
+  .carte:focus-within,
+  .bouton:active {
+    transform: none;
+  }
 }

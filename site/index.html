@@ -39,7 +39,7 @@
         <h1 id="titre-recherche">Où veux-tu marcher&nbsp;?</h1>
         <p class="hero__intro">Des petites randos près de chez toi, accessibles en bus ou en train.</p>
 
-        <form class="recherche" action="resultats.html" method="get" novalidate>
+        <form class="recherche" novalidate>
           <label for="lieu" class="recherche__label">Ville ou arrêt de départ</label>
           <div class="recherche__ligne">
             <div class="recherche__champ">
@@ -76,26 +76,23 @@
     <!-- ===== 2. RECHERCHES RÉCENTES ===== -->
     <section class="recentes" aria-labelledby="titre-recentes">
       <h2 id="titre-recentes" class="titre-section">Recherches récentes</h2>
-      <ul class="recentes__liste">
-        <li>
-          <a href="resultats.html?lieu=Lausanne" class="recentes__lien">
-            <span><span aria-hidden="true">⟲</span> Lausanne</span>
-            <span aria-hidden="true">›</span>
-          </a>
-        </li>
-        <li>
-          <a href="resultats.html?lieu=Morges" class="recentes__lien">
-            <span><span aria-hidden="true">⟲</span> Morges</span>
-            <span aria-hidden="true">›</span>
-          </a>
-        </li>
-      </ul>
+      <!-- Remplie par accueil.js (localStorage), Lausanne et Morges par défaut -->
+      <ul class="recentes__liste" id="liste-recentes"></ul>
     </section>
 
     <!-- ===== 3. IDÉES POUR CE WEEK-END ===== -->
     <section class="idees" aria-labelledby="titre-idees">
       <!-- Le titre change pendant la recherche : « 3 randos pour « Morges » » -->
       <h2 id="titre-idees" class="titre-section" tabindex="-1" aria-live="polite">Idées pour ce week-end</h2>
+
+      <!-- Filtre de difficulté (boutons radio stylés en « pastilles ») -->
+      <fieldset class="filtres" id="filtres-difficulte">
+        <legend class="visuellement-cache">Difficulté</legend>
+        <label class="filtre"><input type="radio" name="difficulte" value="Toutes" checked> Toutes</label>
+        <label class="filtre"><input type="radio" name="difficulte" value="Facile"> Facile</label>
+        <label class="filtre"><input type="radio" name="difficulte" value="Moyen"> Moyen</label>
+        <label class="filtre"><input type="radio" name="difficulte" value="Difficile"> Difficile</label>
+      </fieldset>
 
       <!-- Message de chargement / d'erreur / « aucun résultat » (rempli par accueil.js) -->
       <!-- Pendant le chargement, le texte est caché à l'écran (le skeleton le remplace)
@@ -115,12 +112,15 @@
     <section class="contact" aria-labelledby="titre-contact">
       <h2 id="titre-contact" class="titre-section">Une idée de rando à nous proposer&nbsp;?</h2>
 
-      <form id="form-contact" class="contact__form">
+      <!-- novalidate : c'est accueil.js qui vérifie les champs et affiche les erreurs -->
+      <form id="form-contact" class="contact__form" novalidate>
         <label for="champ-nom">Ton nom</label>
-        <input id="champ-nom" type="text" autocomplete="name" required>
+        <input id="champ-nom" type="text" autocomplete="name" required aria-describedby="erreur-contact">
 
         <label for="champ-message">Ton message</label>
-        <textarea id="champ-message" rows="4" required></textarea>
+        <textarea id="champ-message" rows="4" required aria-describedby="erreur-contact"></textarea>
+
+        <p id="erreur-contact" class="contact__erreur" aria-live="polite"></p>
 
         <button type="submit" class="bouton bouton--principal">Envoyer</button>
         <p id="confirmation" class="contact__confirmation" role="status" hidden>
@@ -131,8 +131,9 @@
 
   </main>
 
-  <!-- debounce.js d'abord : accueil.js utilise sa fonction debounce() -->
+  <!-- Ordre important : accueil.js utilise debounce() et les fonctions de commun.js -->
   <script src="../exercices/s12/debounce.js"></script>
+  <script src="js/commun.js"></script>
   <script src="js/accueil.js"></script>
 </body>
 </html>

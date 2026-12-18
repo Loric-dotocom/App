@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiche rando – Balado</title>
+  <meta name="description" content="Durée, distance, dénivelé et départ en transports publics d'une randonnée.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== EN-TÊTE (identique sur toutes les pages) ===== -->
+  <header class="entete">
+    <a href="index.html" class="logo">
+      <svg class="logo__icone" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M2 26 L12 10 L18 19 L22 13 L30 26 Z" />
+      </svg>
+      Balado
+    </a>
+
+    <nav class="nav-principale" aria-label="Navigation principale">
+      <a href="index.html" class="nav-principale__lien">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16 L21 21"/></svg>
+        Rechercher
+      </a>
+      <a href="favoris.html" class="nav-principale__lien">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 C5 15 3 11.5 3 8.5 A4.5 4.5 0 0 1 12 6.5 A4.5 4.5 0 0 1 21 8.5 C21 11.5 19 15 12 20 Z"/></svg>
+        Favoris
+      </a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <!-- Retour à la page précédente (résultats ou favoris) -->
+    <a href="index.html" class="retour" id="lien-retour">← Retour</a>
+
+    <!-- Message de chargement / d'erreur (rempli par fiche.js) -->
+    <p id="etat-fiche" class="etat" aria-live="polite">Chargement de la rando…</p>
+
+    <!-- La fiche est remplie par fiche.js à partir de data.json -->
+    <article class="fiche" id="fiche" hidden>
+      <div class="fiche__photo" id="fiche-photo" aria-hidden="true"></div>
+
+      <div class="fiche__contenu">
+        <div class="fiche__entete">
+          <div>
+            <h1 class="fiche__titre" id="fiche-titre"></h1>
+            <p class="fiche__lieu" id="fiche-lieu"></p>
+          </div>
+          <button type="button" class="coeur coeur--grand" id="fiche-coeur">
+            <span class="coeur__icone" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <p class="fiche__badges" id="fiche-badges"></p>
+
+        <!-- Les chiffres clés -->
+        <dl class="fiche__chiffres">
+          <div><dt>Durée</dt><dd id="fiche-duree"></dd></div>
+          <div><dt>Distance</dt><dd id="fiche-distance"></dd></div>
+          <div><dt>Dénivelé</dt><dd id="fiche-denivele"></dd></div>
+          <div><dt>Billet</dt><dd id="fiche-prix"></dd></div>
+        </dl>
+
+        <h2 class="titre-section">Départ en transports publics</h2>
+        <p class="fiche__depart" id="fiche-depart"></p>
+
+        <h2 class="titre-section">Description</h2>
+        <p id="fiche-description"></p>
+
+        <p class="fiche__confirmation" id="fiche-confirmation" role="status"></p>
+      </div>
+    </article>
+  </main>
+
+  <script src="js/commun.js"></script>
+  <script src="js/fiche.js"></script>
+</body>
+</html>

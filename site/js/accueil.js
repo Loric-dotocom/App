@@ -1,5 +1,6 @@
 // =========================================================
-// Balado – Page d'accueil
+// Balado – Page d'accueil (recherche, idées, contact)
+// Utilise commun.js et debounce.js (chargés avant ce fichier).
 // =========================================================
 
 // ----- Éléments de la page -----
@@ -7,7 +8,10 @@ const formulaire = document.querySelector(".recherche");
 const champLieu = document.querySelector("#lieu");
 const messageErreur = document.querySelector("#erreur-lieu");
 
+const listeRecentes = document.querySelector("#liste-recentes");
+
 const titreIdees = document.querySelector("#titre-idees");
+const filtresDifficulte = document.querySelector("#filtres-difficulte");
 const listeIdees = document.querySelector("#liste-idees");
 const etatIdees = document.querySelector("#etat-idees");
 
@@ -16,28 +20,16 @@ const ID_IDEES = [1, 3, 4];
 const TITRE_IDEES = "Idées pour ce week-end";
 const ATTENTE_RECHERCHE = 300; // ms après la dernière frappe (debounce, S12-AV1)
 
+// Recherches récentes : gardées dans le localStorage (3 au maximum)
+const CLE_RECENTES = "balado-recentes";
+const RECENTES_PAR_DEFAUT = ["Lausanne", "Morges"];
+const NB_RECENTES = 3;
+
 // Collection complète gardée en mémoire : on ne la modifie jamais,
 // le filtrage travaille sur une copie (.filter() renvoie un nouveau tableau).
 let toutesLesRandos = [];
+let chargementTermine = false;
 
-
-// ----- Petites fonctions utilitaires -----
-
-// 90 → "1 h 30", 120 → "2 h", 45 → "45 min"
-function formaterDuree(minutes) {
-  const heures = Math.floor(minutes / 60);
-  const reste = minutes % 60;
-  if (heures === 0) return reste + " min";
-  if (reste === 0) return heures + " h";
-  return heures + " h " + String(reste).padStart(2, "0");
-}
-
-// Choisit le dégradé de la photo selon les mots-clés
-function classePhoto(tags) {
-  if (tags.includes("vignes")) return "carte__photo--vignes";
-  if (tags.includes("gorges")) return "carte__photo--gorges";
-  return "carte__photo--foret";
-}
 
 // "Échallens" → "echallens" : minuscules et sans accents,
 // pour que « leman » trouve aussi « Léman ».
@@ -49,23 +41,9 @@ function normaliser(texte) {
     .trim();
 }
 
-// Crée le HTML d'une carte à partir d'une fiche de data.json
-function creerCarte(rando) {
-  const li = document.createElement("li");
-  li.className = "carte";
-  li.innerHTML = `
-    <div class="carte__photo ${classePhoto(rando.tags)}" aria-hidden="true"></div>
-    <div class="carte__texte">
-      <h3 class="carte__nom"><a href="fiche.html?id=${rando.id}">${rando.titre}</a></h3>
-      <p class="carte__infos">${formaterDuree(rando.duree)} · ${rando.distance} km
-        <span class="badge badge--${rando.difficulte.toLowerCase()}">${rando.difficulte}</span></p>
-      <p class="carte__depart"><span class="badge badge--transport">${rando.transport}</span>
-        ${rando.arretDepart} · ${rando.acces}</p>
-    </div>
-    <button type="button" class="coeur" aria-pressed="false"
-            aria-label="Ajouter ${rando.titre} aux favoris">♡</button>
-  `;
-  return li;
+// Difficulté cochée dans les filtres ("Toutes", "Facile", "Moyen" ou "Difficile")
+function difficulteChoisie() {
+  return filtresDifficulte.querySelector("input:checked").value;
 }
 
 
@@ -75,7 +53,8 @@ function afficherRandos(liste) {
   etatIdees.classList.remove("visuellement-cache"); // les messages sont visibles dès maintenant
 
   if (liste.length === 0) {
-    etatIdees.textContent = "Aucune rando ne correspond à ta recherche.";
+    etatIdees.textContent = "Aucune rando ne correspond à ta recherche. " +
+      "Essaie une autre ville (ex. Lausanne, Vevey, Nyon) ou une autre difficulté.";
     return;
   }
 
@@ -86,44 +65,109 @@ function afficherRandos(liste) {
 }
 
 
-// ----- Recherche instantanée (e3-4) -----
-// Recherche vide → on remet les idées du week-end.
-// Sinon → on garde les randos dont le titre, la commune, le lieu
+// ----- Recherche instantanée + filtre de difficulté -----
+// Recherche vide → les idées du week-end.
+// Sinon → les randos dont le titre, la commune, le lieu
 // ou l'arrêt de départ contient le mot-clé.
-function lancerRecherche(texte) {
+// Puis on garde la difficulté choisie et on trie du plus facile au plus difficile.
+function lancerRecherche() {
+  if (!chargementTermine) return; // data.json pas encore arrivé
+
+  const texte = champLieu.value;
   const motCle = normaliser(texte);
+  const difficulte = difficulteChoisie();
+
+  let resultats;
+  if (motCle === "") {
+    resultats = toutesLesRandos.filter(function (rando) {
+      return ID_IDEES.includes(rando.id);
+    });
+  } else {
+    resultats = toutesLesRandos.filter(function (rando) {
+      return normaliser(rando.titre).includes(motCle) ||
+             normaliser(rando.commune).includes(motCle) ||
+             normaliser(rando.lieu).includes(motCle) ||
+             normaliser(rando.arretDepart).includes(motCle);
+    });
+  }
+
+  if (difficulte !== "Toutes") {
+    resultats = resultats.filter(function (rando) {
+      return rando.difficulte === difficulte;
+    });
+  }
 
   if (motCle === "") {
     titreIdees.textContent = TITRE_IDEES;
-    afficherRandos(toutesLesRandos.filter(function (rando) {
-      return ID_IDEES.includes(rando.id);
-    }));
-    return;
+  } else {
+    const pluriel = resultats.length > 1 ? "s" : "";
+    titreIdees.textContent = `${resultats.length} rando${pluriel} pour « ${texte.trim()} »`;
   }
 
-  const resultats = toutesLesRandos.filter(function (rando) {
-    return normaliser(rando.titre).includes(motCle) ||
-           normaliser(rando.commune).includes(motCle) ||
-           normaliser(rando.lieu).includes(motCle) ||
-           normaliser(rando.arretDepart).includes(motCle);
-  });
-
-  const pluriel = resultats.length > 1 ? "s" : "";
-  titreIdees.textContent = `${resultats.length} rando${pluriel} pour « ${texte.trim()} »`;
-  afficherRandos(resultats);
+  afficherRandos(trierParDifficulte(resultats));
 }
 
 // Anti-rebond : le filtre ne tourne que 300 ms après la dernière frappe
 // (fonction debounce() définie dans exercices/s12/debounce.js)
 const filtrerAvecDebounce = debounce(lancerRecherche, ATTENTE_RECHERCHE);
 
-champLieu.addEventListener("input", function () {
-  // L'erreur disparaît dès que Léa recommence à écrire
+// Enlève le message d'erreur du champ de recherche
+function effacerErreur() {
   formulaire.classList.remove("recherche--erreur");
   champLieu.removeAttribute("aria-invalid");
   messageErreur.textContent = "";
+}
 
-  filtrerAvecDebounce(champLieu.value);
+champLieu.addEventListener("input", function () {
+  effacerErreur(); // l'erreur disparaît dès que Léa recommence à écrire
+  filtrerAvecDebounce();
+});
+
+// Changer de difficulté filtre tout de suite (pas besoin d'attendre)
+filtresDifficulte.addEventListener("change", lancerRecherche);
+
+
+// ----- Recherches récentes -----
+function afficherRecentes() {
+  const recentes = lireStockage(CLE_RECENTES, RECENTES_PAR_DEFAUT);
+  listeRecentes.innerHTML = "";
+
+  recentes.forEach(function (lieu) {
+    const li = document.createElement("li");
+    const lien = document.createElement("a");
+    lien.className = "recentes__lien";
+    lien.href = "index.html?lieu=" + encodeURIComponent(lieu);
+    // textContent (et pas innerHTML) : le texte tapé par l'utilisateur
+    // ne peut pas être interprété comme du HTML
+    lien.innerHTML = '<span><span aria-hidden="true">⟲</span> <span class="recentes__texte"></span></span>' +
+                     '<span aria-hidden="true">›</span>';
+    lien.querySelector(".recentes__texte").textContent = lieu;
+    li.appendChild(lien);
+    listeRecentes.appendChild(li);
+  });
+}
+
+// Met la recherche en tête de liste, sans doublon, 3 au maximum
+function memoriserRecherche(texte) {
+  const lieu = texte.trim();
+  const recentes = lireStockage(CLE_RECENTES, RECENTES_PAR_DEFAUT).filter(function (ancien) {
+    return normaliser(ancien) !== normaliser(lieu);
+  });
+  recentes.unshift(lieu);
+  ecrireStockage(CLE_RECENTES, recentes.slice(0, NB_RECENTES));
+  afficherRecentes();
+}
+
+// Clic sur une recherche récente : on reste sur la page et on filtre
+listeRecentes.addEventListener("click", function (event) {
+  const lien = event.target.closest(".recentes__lien");
+  if (!lien) return;
+  event.preventDefault();
+
+  champLieu.value = lien.querySelector(".recentes__texte").textContent;
+  effacerErreur();
+  lancerRecherche();
+  titreIdees.focus();
 });
 
 
@@ -140,71 +184,74 @@ formulaire.addEventListener("submit", function (event) {
     return;
   }
 
-  lancerRecherche(champLieu.value);
+  memoriserRecherche(champLieu.value);
+  lancerRecherche();
   titreIdees.focus(); // amène Léa (et le lecteur d'écran) sur les résultats
 });
 
 
-// ----- Chargement des randos depuis data.json (fetch) -----
-fetch("../data.json")
-  .then(function (reponse) {
-    if (!reponse.ok) {
-      throw new Error("Erreur HTTP " + reponse.status);
-    }
-    return reponse.json(); // transforme le texte JSON en tableau JavaScript
-  })
+// ----- Démarrage -----
+// Lien du type index.html?lieu=Morges : on pré-remplit le champ
+const lieuDansAdresse = new URLSearchParams(location.search).get("lieu");
+if (lieuDansAdresse) {
+  champLieu.value = lieuDansAdresse;
+}
+
+afficherRecentes();
+
+chargerRandos()
   .then(function (randos) {
     toutesLesRandos = randos;
-    lancerRecherche(champLieu.value); // le champ peut déjà contenir du texte
+    chargementTermine = true;
+    lancerRecherche(); // le champ peut déjà contenir du texte
   })
   .catch(function (erreur) {
     console.error(erreur);
     listeIdees.innerHTML = ""; // on enlève le skeleton
-    etatIdees.classList.remove("visuellement-cache");
-    etatIdees.textContent = "⚠ Impossible de charger les randos. Réessaie plus tard.";
+    afficherErreurChargement(etatIdees);
   });
 
-
-// ----- Bouton cœur (visuel seulement pour l'instant) -----
-// TODO : enregistrer les favoris dans le localStorage
-// Les cartes sont créées après le fetch : on écoute donc les clics sur la liste
-// entière (« délégation d'événement ») plutôt que sur chaque cœur.
-listeIdees.addEventListener("click", function (event) {
-  const coeur = event.target.closest(".coeur");
-  if (!coeur) return;
-
-  const estFavori = coeur.getAttribute("aria-pressed") === "true";
-  coeur.setAttribute("aria-pressed", String(!estFavori));
-  coeur.textContent = estFavori ? "♡" : "♥";
-
-  // Micro-interaction : petit « pop » pour confirmer le clic.
-  // On retire la classe puis on force le navigateur à recalculer (offsetWidth)
-  // pour que l'animation reparte à chaque clic.
-  coeur.classList.remove("coeur--pop");
-  void coeur.offsetWidth;
-  coeur.classList.add("coeur--pop");
-});
+// Cœurs des cartes : ajoutent / retirent la rando des favoris
+activerCoeurs(listeIdees, function () { return toutesLesRandos; });
 
 
-// ----- Formulaire de contact (e3-4, étapes 3 et 4) -----
+// ----- Formulaire de contact -----
+// Pas de serveur : on vérifie les champs et on affiche une confirmation.
 const formContact = document.querySelector("#form-contact");
 const confirmation = document.querySelector("#confirmation");
+const erreurContact = document.querySelector("#erreur-contact");
 
 formContact.addEventListener("submit", function (event) {
   event.preventDefault(); // pas de rechargement de la page
 
-  const nom = document.querySelector("#champ-nom").value.trim();
-  const message = document.querySelector("#champ-message").value.trim();
+  const champNom = document.querySelector("#champ-nom");
+  const champMessage = document.querySelector("#champ-message");
 
-  if (nom.length === 0 || message.length === 0) {
-    return; // les champs sont « required », le navigateur prévient déjà
+  // On met en évidence le premier champ vide, avec un message clair
+  const champVide = [champNom, champMessage].find(function (champ) {
+    return champ.value.trim() === "";
+  });
+
+  [champNom, champMessage].forEach(function (champ) {
+    champ.setAttribute("aria-invalid", String(champ.value.trim() === ""));
+  });
+
+  if (champVide) {
+    erreurContact.textContent = champVide === champNom
+      ? "⚠ Écris ton nom."
+      : "⚠ Écris ton message.";
+    champVide.focus();
+    return;
   }
 
+  erreurContact.textContent = "";
   confirmation.hidden = false;
   formContact.reset(); // on vide les champs après l'envoi
 });
 
-// Si Léa écrit un nouveau message, on cache l'ancienne confirmation
-formContact.addEventListener("input", function () {
+// Si Léa écrit un nouveau message, on cache la confirmation et l'erreur
+formContact.addEventListener("input", function (event) {
   confirmation.hidden = true;
+  erreurContact.textContent = "";
+  event.target.removeAttribute("aria-invalid");
 });

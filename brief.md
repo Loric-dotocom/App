@@ -66,8 +66,9 @@ Wireframe → [`Design/wireframes/wireframe.html`](Design/wireframes/wireframe.h
 | `Design/critique.md` | Critique comparative des 3 propositions |
 | `Design/tests-utilisateurs.md` | Audit d'accessibilité et test utilisateur |
 | `Design/maquette/` | Maquette cliquable |
-| `site/` | Site : page d'accueil responsive |
+| `site/` | Site responsive : accueil (recherche + résultats), fiche, favoris |
 | `data.json` | Base de données : 32 randonnées |
 | `data/schema.json` | Schéma JSON qui valide `data.json` |
 | `data/data-avance.json` | Données avec coordonnées GPS et horaires |
 | `data/README.md` | Documentation des données |
+| `journal-de-bord.md` | Journal de bord du projet |

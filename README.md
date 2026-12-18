@@ -10,13 +10,25 @@ Projet M291 · Développer des interfaces utilisateurs (UI)
 Jeunes de 16 à 25 ans, apprentis ou étudiants, sans voiture, avec peu de temps libre.
 Persona : **Léa, 17 ans, apprentie à Lausanne** → [`Design/persona.md`](Design/persona.md).
 
+## Pages
+| Page | Rôle |
+|---|---|
+| `site/index.html` | Recherche, résultats filtrables, recherches récentes, formulaire de contact |
+| `site/fiche.html?id=3` | Fiche d'une rando : durée, distance, dénivelé, prix du billet, départ, description, ouvert/fermé |
+| `site/favoris.html` | Les randos gardées en favori |
+
 ## Fonctionnalités
 - Recherche par ville ou arrêt de départ, avec suggestions
-- Idées de randos chargées depuis [`data.json`](data.json) avec `fetch()`
-- Recherche instantanée : les cartes se filtrent pendant la saisie (titre, commune, lieu, arrêt), message si aucun résultat
+- Randos chargées depuis [`data.json`](data.json) avec `fetch()` (skeleton pendant le chargement, message + bouton « Réessayer » en cas d'erreur)
+- Recherche instantanée : les cartes se filtrent pendant la saisie (titre, commune, lieu, arrêt, sans tenir compte des accents), message si aucun résultat
 - Recherche optimisée avec un anti-rebond (*debounce*) de 300 ms
-- Formulaire de contact validé en JavaScript, sans rechargement de la page (`preventDefault()`)
+- Filtre de difficulté (Toutes / Facile / Moyen / Difficile) et tri du plus facile au plus difficile
+- Recherches récentes mémorisées (3 dernières), lien direct possible : `index.html?lieu=Morges`
+- Favoris : bouton ♡ sur les cartes et la fiche, enregistrés dans le `localStorage`
+- Fonctionne en navigation privée : si le `localStorage` est bloqué, les données sont gardées en mémoire pendant la visite (pas de plantage)
+- Formulaire de contact validé en JavaScript, messages d'erreur clairs, sans rechargement de la page (`preventDefault()`)
 - Badges de difficulté (Facile / Moyen / Difficile) et de transport (BUS / TRAIN)
+- Accessibilité : zones tactiles ≥ 44 px, contour de focus visible, messages lus par les lecteurs d'écran (`aria-live`), états jamais indiqués par la couleur seule, `prefers-reduced-motion` respecté
 - Site responsive : barre de navigation en bas sur mobile, en haut sur grand écran
 
 ## Lancer le projet en local
@@ -30,10 +42,11 @@ Persona : **Léa, 17 ans, apprentie à Lausanne** → [`Design/persona.md`](Desi
 |---|---|
 | [`brief.md`](brief.md) | Brief du projet |
 | [`Design/`](Design/) | Pitch, persona, user flow, wireframes, propositions, critique, tests utilisateurs, maquette |
-| [`site/`](site/) | Le site : `index.html`, `css/style.css`, `js/accueil.js` |
+| [`site/`](site/) | Le site : 3 pages HTML, `css/style.css`, `js/commun.js` (code partagé : favoris, cartes, fetch) + un script par page |
 | [`data.json`](data.json) | Base de données : 32 randonnées |
 | [`data/`](data/) | Schéma JSON de validation, données avancées (GPS, horaires) et documentation |
-| [`exercices/s12/debounce.js`](exercices/s12/debounce.js) | Atelier S12-AV1 : anti-rebond sur le champ de recherche |
+| [`exercices/s12/debounce.js`](exercices/s12/debounce.js) | Atelier S12-AV1 : anti-rebond sur le champ de recherche (utilisé par l'accueil) |
+| [`journal-de-bord.md`](journal-de-bord.md) | Journal de bord du projet, séance par séance |
 
 ## Technologies
 HTML, CSS, JavaScript (sans framework), JSON.
